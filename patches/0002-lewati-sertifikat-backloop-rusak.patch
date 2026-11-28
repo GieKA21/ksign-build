@@ -1,0 +1,21 @@
+diff --git a/makefile b/makefile
+index 7b49298..f1dac04 100644
+--- a/makefile
++++ b/makefile
+@@ -17,11 +17,12 @@ clean:
+ deps:
+ 	rm -rf deps || true
+ 	mkdir -p deps
+-	curl -L -o deps/server.crt https://backloop.dev/backloop.dev-cert.crt || true
+-	curl -L -o deps/server.key1 https://backloop.dev/backloop.dev-key.part1.pem || true
+-	curl -L -o deps/server.key2 https://backloop.dev/backloop.dev-key.part2.pem || true
+-	cat deps/server.key1 deps/server.key2 > deps/server.pem 2>/dev/null || true
++	curl -fsSL -o deps/server.crt https://backloop.dev/backloop.dev-cert.crt || rm -f deps/server.crt
++	curl -fsSL -o deps/server.key1 https://backloop.dev/backloop.dev-key.part1.pem || rm -f deps/server.key1
++	curl -fsSL -o deps/server.key2 https://backloop.dev/backloop.dev-key.part2.pem || rm -f deps/server.key2
++	if [ -f deps/server.key1 ] && [ -f deps/server.key2 ]; then cat deps/server.key1 deps/server.key2 > deps/server.pem; fi
+ 	rm -f deps/server.key1 deps/server.key2
++	openssl x509 -in deps/server.crt -noout -checkend 0 >/dev/null 2>&1 && openssl pkey -in deps/server.pem -noout >/dev/null 2>&1 || rm -f deps/server.crt deps/server.pem
+ 	echo "*.backloop.dev" > deps/commonName.txt
+ 
+ $(SCHEMES): deps

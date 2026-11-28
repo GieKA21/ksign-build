@@ -10,4 +10,9 @@ IPA belum ditandatangani. Pasang dengan sertifikat sendiri melalui Ksign, Feathe
 
 Perubahan pada source dapat ditaruh sebagai berkas `*.patch` di folder `patches/`; berkas itu diterapkan berurutan sebelum build.
 
+Patch yang terpasang:
+
+- `0001-mode-idevice-bawaan.patch`: metode instalasi bawaan menjadi idevice (pairing file dan LocalDevVPN), tanpa server lokal dan sertifikat SSL.
+- `0002-lewati-sertifikat-backloop-rusak.patch`: sertifikat `*.backloop.dev` hanya ikut dikemas bila berkasnya valid dan belum kedaluwarsa.
+
 Ksign berlisensi GPL-3.0.

@@ -1,0 +1,54 @@
+diff --git a/Ksign/FeatherApp.swift b/Ksign/FeatherApp.swift
+index 14bb9d6..633aa54 100644
+--- a/Ksign/FeatherApp.swift
++++ b/Ksign/FeatherApp.swift
+@@ -20,6 +20,10 @@ struct FeatherApp: App {
+ 	@StateObject var logsManager = LogsManager.shared
+ 	let storage = Storage.shared
+ 
++	init() {
++		UserDefaults.standard.register(defaults: ["Feather.installationMethod": 1])
++	}
++
+ 	var body: some Scene {
+ 		WindowGroup {
+ 			VStack {
+diff --git a/Ksign/Views/Library/Install/BulkInstallProgressView.swift b/Ksign/Views/Library/Install/BulkInstallProgressView.swift
+index 6616778..7cb801a 100644
+--- a/Ksign/Views/Library/Install/BulkInstallProgressView.swift
++++ b/Ksign/Views/Library/Install/BulkInstallProgressView.swift
+@@ -14,7 +14,7 @@ struct BulkInstallProgressView: View {
+     var app: AppInfoPresentable
+     @StateObject var viewModel = InstallerStatusViewModel()
+     
+-    @AppStorage("Feather.installationMethod") private var _installationMethod: Int = 0
++    @AppStorage("Feather.installationMethod") private var _installationMethod: Int = 1
+     @AppStorage("Feather.serverMethod") private var _serverMethod: Int = 1
+     @StateObject var installer: ServerInstaller
+     @State private var _isWebviewPresenting = false
+diff --git a/Ksign/Views/Library/Install/InstallPreviewView.swift b/Ksign/Views/Library/Install/InstallPreviewView.swift
+index 4d73208..7fb9954 100644
+--- a/Ksign/Views/Library/Install/InstallPreviewView.swift
++++ b/Ksign/Views/Library/Install/InstallPreviewView.swift
+@@ -18,7 +18,7 @@ struct InstallPreviewView: View {
+ 	@AppStorage("Feather.useShareSheetForArchiving") private var _useShareSheet: Bool = false
+ 	
+ 	// Methods
+-    @AppStorage("Feather.installationMethod") private var _installationMethod: Int = 0
++    @AppStorage("Feather.installationMethod") private var _installationMethod: Int = 1
+ 	@AppStorage("Feather.serverMethod") private var _serverMethod: Int = 1
+ 	@State private var _isWebviewPresenting = false
+     @State private var progressTask: Task<Void, Never>?
+diff --git a/Ksign/Views/Settings/Installation/InstallationView.swift b/Ksign/Views/Settings/Installation/InstallationView.swift
+index 19fea48..ca05136 100644
+--- a/Ksign/Views/Settings/Installation/InstallationView.swift
++++ b/Ksign/Views/Settings/Installation/InstallationView.swift
+@@ -10,7 +10,7 @@ import NimbleViews
+ 
+ // MARK: - View
+ struct InstallationView: View {
+-    @AppStorage("Feather.installationMethod") private var _installationMethod: Int = 0
++    @AppStorage("Feather.installationMethod") private var _installationMethod: Int = 1
+     @State private var _showMethodChangedAlert = false
+ 
+     private let _installationMethods: [String] = [
