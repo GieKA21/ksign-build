@@ -1,0 +1,102 @@
+# Build Ksign.ipa (unsigned) dari source upstream Nyasami/Ksign.
+#
+# Jalankan dari tab Actions -> "Build Ksign IPA" -> Run workflow, lalu unduh
+# IPA dari halaman release "build-<nomor>" atau dari artifact run.
+#
+# IPA ini belum ditandatangani. Pasang lewat Ksign/Feather/Sideloadly/AltStore
+# dengan sertifikat sendiri. Masa berlaku aplikasi terpasang ditentukan oleh
+# sertifikat itu (Apple ID gratis = 7 hari), bukan oleh tempat build.
+#
+# Berkas *.patch di folder patches/ diterapkan berurutan ke source sebelum build.
+
+name: Build Ksign IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream:
+        description: "Repositori source Ksign"
+        default: Nyasami/Ksign
+      ref:
+        description: "Branch, tag, atau commit upstream"
+        default: main
+      runner:
+        description: "Image runner macOS"
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-latest
+
+concurrency:
+  group: ksign-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout source Ksign
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.upstream }}
+          ref: ${{ inputs.ref }}
+          path: src
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Pilih Xcode terbaru
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$NEWEST" ] && sudo xcode-select -s "$NEWEST"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+
+      - name: Terapkan patch lokal
+        working-directory: src
+        run: |
+          shopt -s nullglob
+          for p in "$GITHUB_WORKSPACE"/patches/*.patch; do
+            echo "Menerapkan $(basename "$p")"
+            git apply --whitespace=nowarn "$p"
+          done
+
+      - name: Build
+        working-directory: src
+        run: make
+
+      - name: Siapkan IPA
+        working-directory: src
+        run: |
+          SHA=$(git rev-parse --short HEAD)
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/Ksign.app/Info.plist)
+          NAME="Ksign-v$VERSION-$SHA-build$GITHUB_RUN_NUMBER"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp packages/Ksign.ipa "$GITHUB_WORKSPACE/out/$NAME.ipa"
+          cd "$GITHUB_WORKSPACE/out"
+          shasum -a 256 "$NAME.ipa" | tee "$NAME.ipa.sha256"
+          {
+            echo "IPA_NAME=$NAME"
+            echo "UPSTREAM_SHA=$(git -C "$GITHUB_WORKSPACE/src" rev-parse HEAD)"
+            echo "KSIGN_VERSION=$VERSION"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.IPA_NAME }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Terbitkan release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER" out/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Ksign $KSIGN_VERSION (build $GITHUB_RUN_NUMBER)" \
+            --notes "Source: ${{ inputs.upstream }}@$UPSTREAM_SHA. IPA unsigned; tandatangani sendiri sebelum dipasang."
