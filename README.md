@@ -14,5 +14,6 @@ Patch yang terpasang:
 
 - `0001-mode-idevice-bawaan.patch`: metode instalasi bawaan menjadi idevice (pairing file dan LocalDevVPN), tanpa server lokal dan sertifikat SSL.
 - `0002-lewati-sertifikat-backloop-rusak.patch`: sertifikat `*.backloop.dev` hanya ikut dikemas bila berkasnya valid dan belum kedaluwarsa.
+- `0003-semi-local-benar-benar-bawaan.patch`: server instalasi benar-benar memakai Semi Local (http ke alamat lokal, manifest dari palera.in) sesuai pilihan yang tampil di Pengaturan, bukan Fully Local yang memerlukan sertifikat `*.backloop.dev`.
 
 Ksign berlisensi GPL-3.0.

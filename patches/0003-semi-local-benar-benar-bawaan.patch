@@ -1,0 +1,16 @@
+diff --git a/Ksign/FeatherApp.swift b/Ksign/FeatherApp.swift
+index 633aa54..8718851 100644
+--- a/Ksign/FeatherApp.swift
++++ b/Ksign/FeatherApp.swift
+@@ -21,7 +21,10 @@ struct FeatherApp: App {
+ 	let storage = Storage.shared
+ 
+ 	init() {
+-		UserDefaults.standard.register(defaults: ["Feather.installationMethod": 1])
++		UserDefaults.standard.register(defaults: [
++			"Feather.installationMethod": 1,
++			"Feather.serverMethod": 1
++		])
+ 	}
+ 
+ 	var body: some Scene {
